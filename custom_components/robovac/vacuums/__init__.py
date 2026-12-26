@@ -16,6 +16,7 @@ from .T2150 import T2150
 from .T2210 import T2210
 from .T2212 import T2212
 from .T2181 import T2181
+from .T2182 import T2182
 from .T2190 import T2190
 from .T2192 import T2192
 from .T2193 import T2193
@@ -79,6 +80,7 @@ ROBOVAC_MODELS: Dict[str, Type[RobovacModelDetails]] = {
     "T2272": T2272,
     "T2273": T2273,
     "T2181": T2181,
+    "T2182": T2182,
     "T2190": T2190,
     "T2192": T2192,
     "T2193": T2193,

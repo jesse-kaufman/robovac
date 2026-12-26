@@ -20,6 +20,7 @@ This page lists all currently supported Eufy RoboVac models.
 | T2132      | RoboVac 25C Max             | 3.3      |
 | T2150      | RoboVac G10 Hybrid          | 3.3      |
 | T2181      | RoboVac LR30 Hybrid+        | 3.3      |
+| T2182      | RoboVac L35 Hybrid+         | 3.3      |
 | T2190      | RoboVac L70 Hybrid          | 3.3      |
 | T2192      | RoboVac LR20                | 3.3      |
 | T2193      | RoboVac LR30 Hybrid         | 3.3      |

@@ -24,6 +24,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import CONF_VACS, DOMAIN, REFRESH_RATE
+from .json_sensor import json_sensors
 from .vacuums.base import TuyaCodes, RobovacCommand
 from .vacuums import ROBOVAC_MODELS, resolve_model_code
 from .proto_decode import (
@@ -221,6 +222,9 @@ async def async_setup_entry(
             entities.append(RobovacCustomCleanModeSensor(item, dps))
             entities.append(RobovacMapValidSensor(item, dps))
             entities.append(RobovacChildrenLockSensor(item, dps))
+
+        # Values packed inside base64 JSON datapoints (T2182)
+        entities.extend(json_sensors(item, model_class))
 
     async_add_entities(entities)
 
