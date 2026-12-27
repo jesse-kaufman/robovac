@@ -26,6 +26,9 @@ class JsonSensor(NamedTuple):
     state_class: SensorStateClass | None = None
     diagnostic: bool = False
     value_names: dict[str, str] | None = None
+    options: tuple[str, ...] | None = None
+    # Service life in hours; the sensor then shows the hours remaining
+    life_hours: int | None = None
 
 
 def extract(raw: str, path: tuple[str, ...]) -> Any:
@@ -56,6 +59,9 @@ class RobovacJsonSensor(SensorEntity):
         self._dps = spec.dps
         self._path = spec.path
         self._names = spec.value_names or {}
+        self._life_hours = spec.life_hours
+        if spec.options:
+            self._attr_options = list(spec.options)
         self._attr_unique_id = f"{item[CONF_ID]}_{spec.suffix}"
         self._attr_name = spec.name
         self._attr_native_unit_of_measurement = spec.unit
@@ -71,10 +77,17 @@ class RobovacJsonSensor(SensorEntity):
         vacuum = self.hass.data[DOMAIN][CONF_VACS].get(self.robovac_id)
         raw = (vacuum.tuyastatus or {}).get(self._dps) if vacuum else None
         value = extract(raw, self._path) if raw else None
+        if isinstance(value, str):
+            value = self._names.get(value, value)
+        if self._life_hours is not None:
+            value = (
+                max(self._life_hours - value, 0) if isinstance(value, int) else None
+            )
         self._attr_available = value is not None
-        self._attr_native_value = (
-            self._names.get(value, value) if isinstance(value, str) else value
-        )
+        # Home Assistant rejects a value that is not in the list of options
+        if self._attr_device_class == SensorDeviceClass.ENUM:
+            value = value if value in (self._attr_options or []) else None
+        self._attr_native_value = value
 
 
 def json_sensors(item: dict[str, Any], model_class: type) -> list[RobovacJsonSensor]:

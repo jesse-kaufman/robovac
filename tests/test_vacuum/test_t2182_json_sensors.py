@@ -41,9 +41,9 @@ def test_t2182_sensor_ids_are_unique() -> None:
 
 @pytest.mark.parametrize(
     ("level", "expected"),
-    [("1", "Every clean"), ("2", "Every other clean"), ("9", "9")],
+    [("1", "Every clean"), ("2", "Every other clean"), ("9", None)],
 )
-async def test_auto_empty_names(level: str, expected: str) -> None:
+async def test_auto_empty_names(level: str, expected: str | None) -> None:
     sensors = json_sensors({"id": "abc", "name": "Vac"}, ROBOVAC_MODELS["T2182"])
     sensor = next(s for s in sensors if s.unique_id == "abc_collect_mode")
     raw = encode({"value": [{"mode": "CollectMode", "level": level}]})
@@ -62,4 +62,26 @@ def test_t2182_sensor_types() -> None:
     assert by_id["abc_voltage"].device_class == SensorDeviceClass.VOLTAGE
     assert by_id["abc_voltage"].entity_category == EntityCategory.DIAGNOSTIC
     assert by_id["abc_total_time"].state_class == SensorStateClass.TOTAL_INCREASING
-    assert by_id["abc_water_mode"].device_class is None
+    assert by_id["abc_water_mode"].device_class == SensorDeviceClass.ENUM
+
+
+@pytest.mark.parametrize(
+    ("suffix", "key", "used", "expected"),
+    [
+        ("filter_remaining", "FM", 18, 182),
+        ("rolling_brush_remaining", "RB", 18, 232),
+        ("side_brush_remaining", "SB", 19, 231),
+        ("sensor_remaining", "SS", 20, 15),
+        ("sensor_remaining", "SS", 40, 0),
+    ],
+)
+async def test_hours_remaining(suffix: str, key: str, used: int, expected: int) -> None:
+    sensors = json_sensors({"id": "abc", "name": "Vac"}, ROBOVAC_MODELS["T2182"])
+    sensor = next(s for s in sensors if s.unique_id == f"abc_{suffix}")
+    raw = encode({"consumable": {"duration": {key: used}}})
+    vacuum = type("Vacuum", (), {"tuyastatus": {"116": raw}})()
+    sensor.hass = type("Hass", (), {"data": {DOMAIN: {CONF_VACS: {"abc": vacuum}}}})()
+
+    await sensor.async_update()
+
+    assert sensor.native_value == expected

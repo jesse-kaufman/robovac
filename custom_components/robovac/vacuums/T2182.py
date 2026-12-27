@@ -40,6 +40,8 @@ class T2182(RobovacModelDetails):
         ),
         JsonSensor(
             "water_mode", "Water level", "112", ("value", "mode=waterMode", "level"),
+            device_class=SensorDeviceClass.ENUM,
+            options=("Dry", "Low", "Medium", "High"),
         ),
         JsonSensor(
             "clean_level", "Clean level", "112", ("value", "mode=cleanLevel", "level"),
@@ -57,6 +59,8 @@ class T2182(RobovacModelDetails):
         ),
         JsonSensor(
             "collect_mode", "Auto empty", "112", ("value", "mode=CollectMode", "level"),
+            device_class=SensorDeviceClass.ENUM,
+            options=("Off", "Every clean", "Every other clean", "Every 3rd clean"),
             value_names={
                 "0": "Off",
                 "1": "Every clean",
@@ -86,24 +90,36 @@ class T2182(RobovacModelDetails):
             "collect", "Collect switch", "113", ("value", "mode=collectSwitch", "switch"),
         ),
         JsonSensor(
-            "filter_used", "Filter usage", "116", ("consumable", "duration", "FM"),
-            state_class=SensorStateClass.TOTAL_INCREASING,
+            "filter_remaining", "Filter remaining", "116", ("consumable", "duration", "FM"),
+            unit="h",
+            device_class=SensorDeviceClass.DURATION,
+            state_class=SensorStateClass.MEASUREMENT,
             diagnostic=True,
+            life_hours=200,
         ),
         JsonSensor(
-            "rolling_brush_used", "Rolling brush usage", "116", ("consumable", "duration", "RB"),
-            state_class=SensorStateClass.TOTAL_INCREASING,
+            "rolling_brush_remaining", "Rolling brush remaining", "116", ("consumable", "duration", "RB"),
+            unit="h",
+            device_class=SensorDeviceClass.DURATION,
+            state_class=SensorStateClass.MEASUREMENT,
             diagnostic=True,
+            life_hours=250,
         ),
         JsonSensor(
-            "side_brush_used", "Side brush usage", "116", ("consumable", "duration", "SB"),
-            state_class=SensorStateClass.TOTAL_INCREASING,
+            "side_brush_remaining", "Side brush remaining", "116", ("consumable", "duration", "SB"),
+            unit="h",
+            device_class=SensorDeviceClass.DURATION,
+            state_class=SensorStateClass.MEASUREMENT,
             diagnostic=True,
+            life_hours=250,
         ),
         JsonSensor(
-            "sensor_used", "Sensor usage", "116", ("consumable", "duration", "SS"),
-            state_class=SensorStateClass.TOTAL_INCREASING,
+            "sensor_remaining", "Sensor remaining", "116", ("consumable", "duration", "SS"),
+            unit="h",
+            device_class=SensorDeviceClass.DURATION,
+            state_class=SensorStateClass.MEASUREMENT,
             diagnostic=True,
+            life_hours=35,
         ),
     )
 
