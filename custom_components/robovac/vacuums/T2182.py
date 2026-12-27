@@ -146,6 +146,7 @@ class T2182(RobovacModelDetails):
             "values": {
                 "auto": "auto",
                 "small_room": "SmallRoom",
+                "room": "Room",
                 "spot": "Spot",
                 "edge": "Edge",
                 "nosweep": "Nosweep",
