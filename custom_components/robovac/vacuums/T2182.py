@@ -13,6 +13,9 @@ class T2182(RobovacModelDetails):
     # Values packed inside the base64 JSON datapoints (read by json_sensor.py)
     json_sensors = (
         JsonSensor(
+            "dps_122", "DPS 122", "122", (), diagnostic=True, enabled_default=False
+        ),
+        JsonSensor(
             "voltage", "Battery voltage", "115", ("hardware", "voltage"),
             unit="V",
             device_class=SensorDeviceClass.VOLTAGE,

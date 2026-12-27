@@ -1,4 +1,4 @@
-"""Sensors for values packed inside base64 JSON datapoints."""
+"""Sensors for base64 JSON datapoints and unnamed plain ones."""
 import base64
 import json
 from typing import Any, NamedTuple
@@ -15,7 +15,7 @@ from .const import CONF_VACS, DOMAIN
 
 
 class JsonSensor(NamedTuple):
-    """One sensor read from a base64 JSON datapoint."""
+    """One sensor read from a datapoint. An empty path means a plain value."""
 
     suffix: str
     name: str
@@ -29,6 +29,8 @@ class JsonSensor(NamedTuple):
     options: tuple[str, ...] | None = None
     # Service life in hours; the sensor then shows the hours remaining
     life_hours: int | None = None
+    # False adds the sensor to Home Assistant switched off
+    enabled_default: bool = True
 
 
 def extract(raw: str, path: tuple[str, ...]) -> Any:
@@ -60,6 +62,7 @@ class RobovacJsonSensor(RestoreSensor):
         self._path = spec.path
         self._names = spec.value_names or {}
         self._life_hours = spec.life_hours
+        self._attr_entity_registry_enabled_default = spec.enabled_default
         if spec.life_hours is not None:
             self._attr_extra_state_attributes = {"life_hours": spec.life_hours}
         if spec.options:
@@ -90,7 +93,7 @@ class RobovacJsonSensor(RestoreSensor):
             # Nothing received yet: keep what is shown now
             self._attr_available = self._attr_native_value is not None
             return
-        value = extract(raw, self._path)
+        value = extract(raw, self._path) if self._path else str(raw)
         if isinstance(value, str):
             value = self._names.get(value, value)
         if self._life_hours is not None:

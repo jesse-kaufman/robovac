@@ -116,3 +116,15 @@ async def test_keeps_last_value_until_vacuum_reports() -> None:
     await sensor.async_update()
 
     assert sensor.native_value == 180
+
+
+async def test_plain_datapoint() -> None:
+    sensors = json_sensors({"id": "abc", "name": "Vac"}, ROBOVAC_MODELS["T2182"])
+    sensor = next(s for s in sensors if s.unique_id == "abc_dps_122")
+    vacuum = type("Vacuum", (), {"tuyastatus": {"122": "Continue"}})()
+    sensor.hass = type("Hass", (), {"data": {DOMAIN: {CONF_VACS: {"abc": vacuum}}}})()
+
+    await sensor.async_update()
+
+    assert sensor.native_value == "Continue"
+    assert not sensor.entity_registry_enabled_default
