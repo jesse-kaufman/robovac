@@ -1,5 +1,8 @@
 """RoboVac L35 Hybrid+ (T2182)"""
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.components.vacuum import VacuumEntityFeature
+
+from ..json_sensor import JsonSensor
 from .base import RoboVacEntityFeature, RobovacCommand, RobovacModelDetails
 
 
@@ -8,30 +11,100 @@ class T2182(RobovacModelDetails):
     expose_dps_entities = True
 
     # Values packed inside the base64 JSON datapoints (read by json_sensor.py)
-    # (id, name, DPS, path, unit, optional value names)
     json_sensors = (
-        ("voltage", "Battery voltage", "115", ("hardware", "voltage"), "V"),
-        ("total_time", "Total cleaning time", "114", ("value", "type=AllTime", "value"), "s"),
-        ("total_area", "Total cleaning area", "114", ("value", "type=AllArea", "value"), "m²"),
-        ("clean_count", "Clean count", "114", ("value", "type=CleanCount", "value"), None),
-        ("water_mode", "Water level", "112", ("value", "mode=waterMode", "level"), None),
-        ("clean_level", "Clean level", "112", ("value", "mode=cleanLevel", "level"), None),
-        ("clean_mode", "Clean mode", "112", ("value", "mode=cleanMode", "level"), None),
-        ("box_type", "Box type", "112", ("value", "mode=BoxType", "level"), None),
-        ("dock_type", "Dock type", "112", ("value", "mode=DockType", "level"), None),
-        ("collect_mode", "Auto empty", "112", ("value", "mode=CollectMode", "level"), None,
-         {"0": "Off", "1": "Every clean", "2": "Every other clean", "3": "Every 3rd clean"}),
-        ("auto_uvc", "Auto UV", "112", ("value", "mode=autoUVC", "level"), None),
-        ("multi_maps", "Multi maps", "117", ("MultiMaps",), None),
-        ("uvc", "UV light", "113", ("value", "mode=UVC", "switch"), None),
-        ("child_lock", "Child lock", "113", ("value", "mode=childSwitch", "switch"), None),
-        ("ui_led", "UI LED", "113", ("value", "mode=UILED", "switch"), None),
-        ("laser_avoidance", "Laser avoidance", "113", ("value", "mode=laserAvoidance", "switch"), None),
-        ("collect", "Collect switch", "113", ("value", "mode=collectSwitch", "switch"), None),
-        ("filter_used", "Filter usage", "116", ("consumable", "duration", "FM"), None),
-        ("rolling_brush_used", "Rolling brush usage", "116", ("consumable", "duration", "RB"), None),
-        ("side_brush_used", "Side brush usage", "116", ("consumable", "duration", "SB"), None),
-        ("sensor_used", "Sensor usage", "116", ("consumable", "duration", "SS"), None),
+        JsonSensor(
+            "voltage", "Battery voltage", "115", ("hardware", "voltage"),
+            unit="V",
+            device_class=SensorDeviceClass.VOLTAGE,
+            state_class=SensorStateClass.MEASUREMENT,
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "total_time", "Total cleaning time", "114", ("value", "type=AllTime", "value"),
+            unit="s",
+            device_class=SensorDeviceClass.DURATION,
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "total_area", "Total cleaning area", "114", ("value", "type=AllArea", "value"),
+            unit="m²",
+            device_class=SensorDeviceClass.AREA,
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "clean_count", "Clean count", "114", ("value", "type=CleanCount", "value"),
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "water_mode", "Water level", "112", ("value", "mode=waterMode", "level"),
+        ),
+        JsonSensor(
+            "clean_level", "Clean level", "112", ("value", "mode=cleanLevel", "level"),
+        ),
+        JsonSensor(
+            "clean_mode", "Clean mode", "112", ("value", "mode=cleanMode", "level"),
+        ),
+        JsonSensor(
+            "box_type", "Box type", "112", ("value", "mode=BoxType", "level"),
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "dock_type", "Dock type", "112", ("value", "mode=DockType", "level"),
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "collect_mode", "Auto empty", "112", ("value", "mode=CollectMode", "level"),
+            value_names={
+                "0": "Off",
+                "1": "Every clean",
+                "2": "Every other clean",
+                "3": "Every 3rd clean",
+            },
+        ),
+        JsonSensor(
+            "auto_uvc", "Auto UV", "112", ("value", "mode=autoUVC", "level"),
+        ),
+        JsonSensor(
+            "multi_maps", "Multi maps", "117", ("MultiMaps",),
+        ),
+        JsonSensor(
+            "uvc", "UV light", "113", ("value", "mode=UVC", "switch"),
+        ),
+        JsonSensor(
+            "child_lock", "Child lock", "113", ("value", "mode=childSwitch", "switch"),
+        ),
+        JsonSensor(
+            "ui_led", "UI LED", "113", ("value", "mode=UILED", "switch"),
+        ),
+        JsonSensor(
+            "laser_avoidance", "Laser avoidance", "113", ("value", "mode=laserAvoidance", "switch"),
+        ),
+        JsonSensor(
+            "collect", "Collect switch", "113", ("value", "mode=collectSwitch", "switch"),
+        ),
+        JsonSensor(
+            "filter_used", "Filter usage", "116", ("consumable", "duration", "FM"),
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "rolling_brush_used", "Rolling brush usage", "116", ("consumable", "duration", "RB"),
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "side_brush_used", "Side brush usage", "116", ("consumable", "duration", "SB"),
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            diagnostic=True,
+        ),
+        JsonSensor(
+            "sensor_used", "Sensor usage", "116", ("consumable", "duration", "SS"),
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            diagnostic=True,
+        ),
     )
 
     homeassistant_features = (
@@ -66,7 +139,6 @@ class T2182(RobovacModelDetails):
             "code": 3,
             "values": {
                 "forward": "Forward",
-                "back": "Back",
                 "left": "Left",
                 "right": "Right",
             },

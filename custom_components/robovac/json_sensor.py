@@ -1,13 +1,31 @@
 """Sensors for values packed inside base64 JSON datapoints."""
 import base64
 import json
-from typing import Any
+from typing import Any, NamedTuple
 
-from homeassistant.components.sensor import SensorEntity
-from homeassistant.const import CONF_ID, CONF_NAME
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
+from homeassistant.const import CONF_ID, CONF_NAME, EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import CONF_VACS, DOMAIN
+
+
+class JsonSensor(NamedTuple):
+    """One sensor read from a base64 JSON datapoint."""
+
+    suffix: str
+    name: str
+    dps: str
+    path: tuple[str, ...]
+    unit: str | None = None
+    device_class: SensorDeviceClass | None = None
+    state_class: SensorStateClass | None = None
+    diagnostic: bool = False
+    value_names: dict[str, str] | None = None
 
 
 def extract(raw: str, path: tuple[str, ...]) -> Any:
@@ -33,23 +51,18 @@ class RobovacJsonSensor(SensorEntity):
     _attr_has_entity_name = True
     _attr_should_poll = True
 
-    def __init__(
-        self,
-        item: dict[str, Any],
-        suffix: str,
-        name: str,
-        dps: str,
-        path: tuple[str, ...],
-        unit: str | None,
-        names: dict[str, str] | None = None,
-    ) -> None:
+    def __init__(self, item: dict[str, Any], spec: JsonSensor) -> None:
         self.robovac_id = item[CONF_ID]
-        self._dps = dps
-        self._path = path
-        self._names = names or {}
-        self._attr_unique_id = f"{item[CONF_ID]}_{suffix}"
-        self._attr_name = name
-        self._attr_native_unit_of_measurement = unit
+        self._dps = spec.dps
+        self._path = spec.path
+        self._names = spec.value_names or {}
+        self._attr_unique_id = f"{item[CONF_ID]}_{spec.suffix}"
+        self._attr_name = spec.name
+        self._attr_native_unit_of_measurement = spec.unit
+        self._attr_device_class = spec.device_class
+        self._attr_state_class = spec.state_class
+        if spec.diagnostic:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, item[CONF_ID])}, name=item[CONF_NAME]
         )
@@ -66,6 +79,6 @@ class RobovacJsonSensor(SensorEntity):
 
 def json_sensors(item: dict[str, Any], model_class: type) -> list[RobovacJsonSensor]:
     return [
-        RobovacJsonSensor(item, *spec)
+        RobovacJsonSensor(item, spec)
         for spec in getattr(model_class, "json_sensors", ())
     ]

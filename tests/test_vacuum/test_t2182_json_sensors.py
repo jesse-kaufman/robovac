@@ -4,6 +4,8 @@ import json
 from typing import Any
 
 import pytest
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import EntityCategory
 
 from custom_components.robovac.const import CONF_VACS, DOMAIN
 from custom_components.robovac.json_sensor import extract, json_sensors
@@ -51,3 +53,13 @@ async def test_auto_empty_names(level: str, expected: str) -> None:
     await sensor.async_update()
 
     assert sensor.native_value == expected
+
+
+def test_t2182_sensor_types() -> None:
+    sensors = json_sensors({"id": "abc", "name": "Vac"}, ROBOVAC_MODELS["T2182"])
+    by_id = {sensor.unique_id: sensor for sensor in sensors}
+
+    assert by_id["abc_voltage"].device_class == SensorDeviceClass.VOLTAGE
+    assert by_id["abc_voltage"].entity_category == EntityCategory.DIAGNOSTIC
+    assert by_id["abc_total_time"].state_class == SensorStateClass.TOTAL_INCREASING
+    assert by_id["abc_water_mode"].device_class is None
