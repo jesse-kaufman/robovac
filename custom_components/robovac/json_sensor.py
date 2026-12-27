@@ -60,6 +60,8 @@ class RobovacJsonSensor(RestoreSensor):
         self._path = spec.path
         self._names = spec.value_names or {}
         self._life_hours = spec.life_hours
+        if spec.life_hours is not None:
+            self._attr_extra_state_attributes = {"life_hours": spec.life_hours}
         if spec.options:
             self._attr_options = list(spec.options)
         self._attr_unique_id = f"{item[CONF_ID]}_{spec.suffix}"

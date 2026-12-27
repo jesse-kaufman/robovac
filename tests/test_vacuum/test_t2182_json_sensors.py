@@ -90,6 +90,9 @@ async def test_hours_remaining(suffix: str, key: str, used: int, expected: int) 
     await sensor.async_update()
 
     assert sensor.native_value == expected
+    assert sensor.extra_state_attributes == {
+        "life_hours": {"FM": 200, "RB": 250, "SB": 250, "SS": 35}[key]
+    }
 
 
 async def test_keeps_last_value_until_vacuum_reports() -> None:
