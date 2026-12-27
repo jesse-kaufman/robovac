@@ -2,9 +2,14 @@
 import base64
 import json
 from typing import Any
+from unittest.mock import AsyncMock, patch
 
 import pytest
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorExtraStoredData,
+    SensorStateClass,
+)
 from homeassistant.const import EntityCategory
 
 from custom_components.robovac.const import CONF_VACS, DOMAIN
@@ -85,3 +90,26 @@ async def test_hours_remaining(suffix: str, key: str, used: int, expected: int) 
     await sensor.async_update()
 
     assert sensor.native_value == expected
+
+
+async def test_keeps_last_value_until_vacuum_reports() -> None:
+    sensors = json_sensors({"id": "abc", "name": "Vac"}, ROBOVAC_MODELS["T2182"])
+    sensor = next(s for s in sensors if s.unique_id == "abc_filter_remaining")
+    vacuum = type("Vacuum", (), {"tuyastatus": None})()
+    sensor.hass = type("Hass", (), {"data": {DOMAIN: {CONF_VACS: {"abc": vacuum}}}})()
+
+    with patch.object(
+        sensor,
+        "async_get_last_sensor_data",
+        AsyncMock(return_value=SensorExtraStoredData(182, "h")),
+    ):
+        await sensor.async_added_to_hass()
+    await sensor.async_update()
+
+    assert sensor.available
+    assert sensor.native_value == 182
+
+    vacuum.tuyastatus = {"116": encode({"consumable": {"duration": {"FM": 20}}})}
+    await sensor.async_update()
+
+    assert sensor.native_value == 180

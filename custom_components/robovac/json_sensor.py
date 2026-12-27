@@ -4,8 +4,8 @@ import json
 from typing import Any, NamedTuple
 
 from homeassistant.components.sensor import (
+    RestoreSensor,
     SensorDeviceClass,
-    SensorEntity,
     SensorStateClass,
 )
 from homeassistant.const import CONF_ID, CONF_NAME, EntityCategory
@@ -50,7 +50,7 @@ def extract(raw: str, path: tuple[str, ...]) -> Any:
     return data
 
 
-class RobovacJsonSensor(SensorEntity):
+class RobovacJsonSensor(RestoreSensor):
     _attr_has_entity_name = True
     _attr_should_poll = True
 
@@ -73,10 +73,22 @@ class RobovacJsonSensor(SensorEntity):
             identifiers={(DOMAIN, item[CONF_ID])}, name=item[CONF_NAME]
         )
 
+    async def async_added_to_hass(self) -> None:
+        """Show the last saved value until the vacuum reports a new one."""
+        await super().async_added_to_hass()
+        last = await self.async_get_last_sensor_data()
+        if last is not None and last.native_value is not None:
+            self._attr_native_value = last.native_value
+            self._attr_available = True
+
     async def async_update(self) -> None:
         vacuum = self.hass.data[DOMAIN][CONF_VACS].get(self.robovac_id)
         raw = (vacuum.tuyastatus or {}).get(self._dps) if vacuum else None
-        value = extract(raw, self._path) if raw else None
+        if not raw:
+            # Nothing received yet: keep what is shown now
+            self._attr_available = self._attr_native_value is not None
+            return
+        value = extract(raw, self._path)
         if isinstance(value, str):
             value = self._names.get(value, value)
         if self._life_hours is not None:
