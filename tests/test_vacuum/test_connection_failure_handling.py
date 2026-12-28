@@ -53,7 +53,15 @@ async def test_updates_without_a_connection_count_as_failures(
     code = entity.get_dps_code("ERROR_CODE")
     entity.vacuum._dps = {code: "CONNECTION_FAILED"}
 
-    for _ in range(3):
+    for _ in range(2):
         await entity.async_update()
+    assert entity.available
 
+    await entity.async_update()
+    assert not entity.available
     assert entity.error_code == "CONNECTION_FAILED"
+
+    entity.vacuum._dps = {code: 0}
+    await entity.async_update()
+    assert entity.available
+    assert entity.error_code != "CONNECTION_FAILED"

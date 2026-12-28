@@ -929,7 +929,7 @@ class RoboVacEntity(StateVacuumEntity):
             if self._last_connection_failed():
                 self._record_update_failure("No connection")
             else:
-                self.update_failures = 0
+                self._record_update_success()
             self.update_entity_values()
             _LOGGER.debug("Finished update of vacuum %s", self._attr_name)
         except TuyaException as e:
@@ -948,11 +948,20 @@ class RoboVacEntity(StateVacuumEntity):
 
         # Set error code after maximum retries
         if self.update_failures >= UPDATE_RETRIES:
+            self._attr_available = False
+            # Read by the Error sensor
             self._attr_error_code = "CONNECTION_FAILED"
             _LOGGER.error(
                 "Maximum update retries reached for vacuum %s. Marking as unavailable",
                 self._attr_name
             )
+
+    def _record_update_success(self) -> None:
+        """Reset the failure count and make the vacuum available again."""
+        self.update_failures = 0
+        self._attr_available = True
+        if self._attr_error_code == "CONNECTION_FAILED":
+            self._attr_error_code = 0
 
     def _last_connection_failed(self) -> bool:
         """Return True when the last connection attempt failed."""
@@ -967,6 +976,8 @@ class RoboVacEntity(StateVacuumEntity):
         This method is called when the vacuum sends an update via the Tuya API.
         It updates the entity values and writes the state to Home Assistant.
         """
+        if not self._last_connection_failed():
+            self._record_update_success()
         self.update_entity_values()
         self.async_write_ha_state()
 
