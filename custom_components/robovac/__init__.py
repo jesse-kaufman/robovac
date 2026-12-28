@@ -31,6 +31,7 @@ PLATFORMS = [
     Platform.SELECT,
     Platform.SWITCH,
     Platform.CAMERA,
+    Platform.BINARY_SENSOR,
 ]
 _LOGGER = logging.getLogger(__name__)
 

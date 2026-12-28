@@ -113,6 +113,17 @@ class T2182(RobovacModelDetails):
         ),
     )
 
+        # On/off values from the same datapoints (read by binary_sensor.py)
+    json_binary_sensors = (
+        JsonSensor("auto_uvc", "Auto UV", "112", ("value", "mode=autoUVC", "level")),
+        JsonSensor("multi_maps", "Multi maps", "117", ("MultiMaps",)),
+        JsonSensor("uvc", "UV light", "113", ("value", "mode=UVC", "switch")),
+        JsonSensor("child_lock", "Child lock", "113", ("value", "mode=childSwitch", "switch")),
+        JsonSensor("ui_led", "UI LED", "113", ("value", "mode=UILED", "switch")),
+        JsonSensor("laser_avoidance", "Laser avoidance", "113", ("value", "mode=laserAvoidance", "switch")),
+        JsonSensor("collect", "Collect switch", "113", ("value", "mode=collectSwitch", "switch")),
+    )
+
     homeassistant_features = (
          VacuumEntityFeature.CLEAN_AREA
         | VacuumEntityFeature.CLEAN_SPOT

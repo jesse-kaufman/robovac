@@ -12,6 +12,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import EntityCategory
 
+from custom_components.robovac.binary_sensor import RobovacJsonBinarySensor
 from custom_components.robovac.const import CONF_VACS, DOMAIN
 from custom_components.robovac.json_sensor import extract, json_sensors
 from custom_components.robovac.vacuums import ROBOVAC_MODELS
@@ -143,3 +144,26 @@ async def test_status_sensor(raw: str, expected: str) -> None:
     await sensor.async_update()
 
     assert sensor.native_value == expected
+
+@pytest.mark.parametrize(
+    ("suffix", "dps", "data", "expected"),
+    [
+        ("auto_uvc", "112", {"value": [{"mode": "autoUVC", "level": "OFF"}]}, False),
+        ("multi_maps", "117", {"MultiMaps": "ON"}, True),
+        ("ui_led", "113", {"value": [{"mode": "UILED", "switch": True}]}, True),
+        ("child_lock", "113", {"value": []}, None),
+    ],
+)
+async def test_binary_sensors(
+    suffix: str, dps: str, data: Any, expected: bool | None
+) -> None:
+    spec = next(
+        s for s in ROBOVAC_MODELS["T2182"].json_binary_sensors if s.suffix == suffix
+    )
+    sensor = RobovacJsonBinarySensor({"id": "abc", "name": "Vac"}, spec)
+    vacuum = type("Vacuum", (), {"tuyastatus": {dps: encode(data)}})()
+    sensor.hass = type("Hass", (), {"data": {DOMAIN: {CONF_VACS: {"abc": vacuum}}}})()
+
+    await sensor.async_update()
+
+    assert sensor.is_on is expected
