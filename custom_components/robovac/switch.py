@@ -59,6 +59,16 @@ async def async_setup_entry(
                     "mdi:minus-circle-off-outline",
                 )
             )
+        if expose_dps and RobovacCommand.AUTO_RETURN in commands:
+            entities.append(
+                RobovacBooleanDpsSwitch(
+                    item,
+                    str(commands[RobovacCommand.AUTO_RETURN]["code"]),
+                    "auto_return",
+                    "Auto return",
+                    "mdi:home-import-outline",
+                )
+            )
         if expose_dps and RobovacCommand.BOOST_IQ in commands:
             entities.append(
                 RobovacBooleanDpsSwitch(

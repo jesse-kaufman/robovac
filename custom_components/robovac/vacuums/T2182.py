@@ -238,4 +238,7 @@ class T2182(RobovacModelDetails):
         RobovacCommand.BOOST_IQ: {
             "code": 118,
         },
+        RobovacCommand.AUTO_RETURN: {
+            "code": 135,
+        },
     }

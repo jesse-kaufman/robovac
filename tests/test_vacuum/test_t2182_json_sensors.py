@@ -16,6 +16,7 @@ from custom_components.robovac.binary_sensor import RobovacJsonBinarySensor
 from custom_components.robovac.const import CONF_VACS, DOMAIN
 from custom_components.robovac.select import RobovacFanSpeedSelect
 from custom_components.robovac.json_sensor import extract, json_sensors
+from custom_components.robovac.switch import async_setup_entry
 from custom_components.robovac.vacuum import RoboVacEntity
 from custom_components.robovac.vacuums import ROBOVAC_MODELS
 
@@ -240,3 +241,14 @@ def test_vacuum_error_icon(error_code: int, icon: str | None) -> None:
     entity.vacuum = None
 
     assert entity.icon == icon
+
+
+async def test_auto_return_switch() -> None:
+    added: list[Any] = []
+    entry = type(
+        "Entry", (), {"data": {CONF_VACS: {"abc": {"id": "abc", "name": "Vac", "model": "T2182"}}}}
+    )()
+
+    await async_setup_entry(None, entry, added.extend)  # type: ignore[arg-type]
+
+    assert "abc_auto_return" in [entity.unique_id for entity in added]
