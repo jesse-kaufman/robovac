@@ -128,3 +128,18 @@ async def test_plain_datapoint() -> None:
 
     assert sensor.native_value == "Continue"
     assert not sensor.entity_registry_enabled_default
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [("Recharge", "Returning to Dock"), ("Sleeping", "Sleeping")],
+)
+async def test_status_sensor(raw: str, expected: str) -> None:
+    sensors = json_sensors({"id": "abc", "name": "Vac"}, ROBOVAC_MODELS["T2182"])
+    sensor = next(s for s in sensors if s.unique_id == "abc_status")
+    vacuum = type("Vacuum", (), {"tuyastatus": {"15": raw}})()
+    sensor.hass = type("Hass", (), {"data": {DOMAIN: {CONF_VACS: {"abc": vacuum}}}})()
+
+    await sensor.async_update()
+
+    assert sensor.native_value == expected

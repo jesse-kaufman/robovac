@@ -13,6 +13,14 @@ class T2182(RobovacModelDetails):
     # Values packed inside the base64 JSON datapoints (read by json_sensor.py)
     json_sensors = (
         JsonSensor(
+            "status", "Status", "15", (),
+            value_names={
+                "completed": "Completed",
+                "Recharge": "Returning to Dock",
+                "standby": "Standby",
+            },
+        ),
+        JsonSensor(
             "dps_122", "DPS 122", "122", (), diagnostic=True, enabled_default=False
         ),
         JsonSensor(
