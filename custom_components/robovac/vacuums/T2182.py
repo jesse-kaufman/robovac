@@ -9,11 +9,14 @@ from .base import RoboVacEntityFeature, RobovacCommand, RobovacModelDetails
 class T2182(RobovacModelDetails):
     # Native entities for area, time, volume, DND, BoostIQ and fan speed
     expose_dps_entities = True
+    # Vacuum entity icon while in the error state
+    error_icon = "mdi:robot-vacuum-alert"
 
     # Values packed inside the base64 JSON datapoints (read by json_sensor.py)
     json_sensors = (
         JsonSensor(
             "status", "Status", "15", (),
+            icon="mdi:robot-vacuum",
             value_names={
                 "completed": "Completed",
                 "Recharge": "Returning to Dock",

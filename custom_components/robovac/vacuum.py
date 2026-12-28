@@ -72,6 +72,7 @@ from .proto_decode import (
     merge_clean_param_layers,
     patch_clean_param_dps154,
 )
+from .vacuums import ROBOVAC_MODELS, resolve_model_code
 from .vacuums.base import RobovacCommand, RoboVacEntityFeature, TuyaCodes, TUYA_CONSUMABLES_CODES
 from .robovac import ModelNotSupportedException, RoboVac
 from .tuyalocalapi import InvalidKey, TuyaException
@@ -524,6 +525,15 @@ class RoboVacEntity(StateVacuumEntity):
 
         msg = cls._encode_varint(len(mode_ctrl)) + mode_ctrl
         return base64.b64encode(msg).decode("utf8")
+
+    @property
+    def icon(self) -> str | None:
+        """Use the model's error icon, if it has one, while in the error state."""
+        model_class = ROBOVAC_MODELS.get(resolve_model_code(self.model_code or ""))
+        error_icon: str | None = getattr(model_class, "error_icon", None)
+        if error_icon and self.activity == VacuumActivity.ERROR:
+            return error_icon
+        return super().icon
 
     @property
     def activity(self) -> VacuumActivity | None:

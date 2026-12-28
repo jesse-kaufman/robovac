@@ -35,6 +35,8 @@ class JsonSensor(NamedTuple):
     icons: dict[str, str] | None = None
     # Binary sensor shown as a lock: "on" in the data means locked
     lock: bool = False
+    # Fixed icon
+    icon: str | None = None
 
 
 def extract(raw: str, path: tuple[str, ...]) -> Any:
@@ -67,6 +69,8 @@ class RobovacJsonSensor(RestoreSensor):
         self._names = spec.value_names or {}
         self._life_hours = spec.life_hours
         self._icons = spec.icons or {}
+        if spec.icon:
+            self._attr_icon = spec.icon
         self._attr_entity_registry_enabled_default = spec.enabled_default
         if spec.life_hours is not None:
             self._attr_extra_state_attributes = {"life_hours": spec.life_hours}

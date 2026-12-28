@@ -16,6 +16,7 @@ from custom_components.robovac.binary_sensor import RobovacJsonBinarySensor
 from custom_components.robovac.const import CONF_VACS, DOMAIN
 from custom_components.robovac.select import RobovacFanSpeedSelect
 from custom_components.robovac.json_sensor import extract, json_sensors
+from custom_components.robovac.vacuum import RoboVacEntity
 from custom_components.robovac.vacuums import ROBOVAC_MODELS
 
 
@@ -224,3 +225,18 @@ async def test_child_lock_state(switch: bool, unlocked: bool) -> None:
 
     assert sensor.is_on is unlocked
     assert sensor.device_class == "lock"
+
+
+@pytest.mark.parametrize(
+    ("error_code", "icon"), [(0, None), (4, "mdi:robot-vacuum-alert")]
+)
+def test_vacuum_error_icon(error_code: int, icon: str | None) -> None:
+    entity = RoboVacEntity.__new__(RoboVacEntity)
+    entity._attr_model_code = "T2182"
+    entity._attr_error_code = error_code
+    entity._attr_mode = None
+    entity._attr_tuya_state = "Charging"
+    entity.tuyastatus = {}
+    entity.vacuum = None
+
+    assert entity.icon == icon
