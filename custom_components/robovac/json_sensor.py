@@ -31,6 +31,8 @@ class JsonSensor(NamedTuple):
     life_hours: int | None = None
     # False adds the sensor to Home Assistant switched off
     enabled_default: bool = True
+    # Binary sensor shown as a lock: "on" in the data means locked
+    lock: bool = False
 
 
 def extract(raw: str, path: tuple[str, ...]) -> Any:

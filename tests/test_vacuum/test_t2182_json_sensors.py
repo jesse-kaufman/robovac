@@ -167,3 +167,21 @@ async def test_binary_sensors(
     await sensor.async_update()
 
     assert sensor.is_on is expected
+
+@pytest.mark.parametrize(
+    ("switch", "unlocked"), [(True, False), (False, True)]
+)
+async def test_child_lock_state(switch: bool, unlocked: bool) -> None:
+    spec = next(
+        s for s in ROBOVAC_MODELS["T2182"].json_binary_sensors
+        if s.suffix == "child_lock"
+    )
+    sensor = RobovacJsonBinarySensor({"id": "abc", "name": "Vac"}, spec)
+    raw = encode({"value": [{"mode": "childSwitch", "switch": switch}]})
+    vacuum = type("Vacuum", (), {"tuyastatus": {"113": raw}})()
+    sensor.hass = type("Hass", (), {"data": {DOMAIN: {CONF_VACS: {"abc": vacuum}}}})()
+
+    await sensor.async_update()
+
+    assert sensor.is_on is unlocked
+    assert sensor.device_class == "lock"

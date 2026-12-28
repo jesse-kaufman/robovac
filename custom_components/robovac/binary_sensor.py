@@ -1,7 +1,10 @@
 """On/off values packed inside base64 JSON datapoints."""
 from typing import Any
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ID, CONF_MODEL, CONF_NAME
 from homeassistant.core import HomeAssistant
@@ -38,6 +41,9 @@ class RobovacJsonBinarySensor(BinarySensorEntity, RestoreEntity):
         self.robovac_id = item[CONF_ID]
         self._dps = spec.dps
         self._path = spec.path
+        self._lock = spec.lock
+        if spec.lock:
+            self._attr_device_class = BinarySensorDeviceClass.LOCK
         self._attr_unique_id = f"{item[CONF_ID]}_{spec.suffix}"
         self._attr_name = spec.name
         self._attr_device_info = DeviceInfo(
@@ -60,5 +66,9 @@ class RobovacJsonBinarySensor(BinarySensorEntity, RestoreEntity):
             self._attr_available = self._attr_is_on is not None
             return
         value = str(extract(raw, self._path)).lower()
-        self._attr_is_on = {"on": True, "off": False}.get(value)
+        is_on = {"on": True, "off": False}.get(value)
+        # For Home Assistant's lock class, on means unlocked
+        if self._lock and is_on is not None:
+            is_on = not is_on
+        self._attr_is_on = is_on
         self._attr_available = self._attr_is_on is not None
