@@ -106,7 +106,8 @@ class T2182(RobovacModelDetails):
     )
 
     homeassistant_features = (
-        VacuumEntityFeature.CLEAN_SPOT
+         VacuumEntityFeature.CLEAN_AREA
+        | VacuumEntityFeature.CLEAN_SPOT
         | VacuumEntityFeature.FAN_SPEED
         | VacuumEntityFeature.LOCATE
         | VacuumEntityFeature.PAUSE
