@@ -1004,6 +1004,9 @@ class TuyaDevice:
             self._dps[str(error_dps)] = "CONNECTION_FAILED"
             raise ConnectionTimeoutException("Connection timed out: {}".format(e))
         self._connected = True
+        for code, value in list(self._dps.items()):
+            if value == "CONNECTION_FAILED":
+                del self._dps[code]
 
         # Protocol 3.5 requires session key negotiation before any communication
         if self.version >= (3, 5):

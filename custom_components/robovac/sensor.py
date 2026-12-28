@@ -428,13 +428,20 @@ class RobovacErrorSensor(SensorEntity):
             if vacuum_entity is None:
                 self._attr_available = False
                 return
+            # Set by the vacuum entity after several failed updates in a row
+            if vacuum_entity.error_code == "CONNECTION_FAILED":
+                self._attr_native_value = "CONNECTION_FAILED"
+                self._attr_available = True
+                self._has_had_data = True
+                return
             if not tuyastatus:
                 if not self._has_had_data:
                     self._attr_native_value = "No error"
                     self._attr_available = True
                 return
             raw = tuyastatus.get(self._dps_code)
-            if raw is None:
+            # A single failed connection is ignored, see above
+            if raw is None or raw == "CONNECTION_FAILED":
                 if not self._has_had_data:
                     self._attr_native_value = "No error"
                     self._attr_available = True

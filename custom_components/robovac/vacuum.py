@@ -925,26 +925,41 @@ class RoboVacEntity(StateVacuumEntity):
                 # Local 3.3 telemetry omits work status. Clear stale status
                 # after a failed cloud read rather than retaining docked.
                 self.vacuum._dps["153"] = status
-            self.update_failures = 0
+            # async_get can return without reaching the vacuum (during backoff)
+            if self._last_connection_failed():
+                self._record_update_failure("No connection")
+            else:
+                self.update_failures = 0
             self.update_entity_values()
-            _LOGGER.debug("Successfully updated vacuum %s", self._attr_name)
+            _LOGGER.debug("Finished update of vacuum %s", self._attr_name)
         except TuyaException as e:
-            self.update_failures += 1
-            _LOGGER.warning(
-                "Failed to update vacuum %s. Failure count: %d/%d. Error: %s",
-                self._attr_name,
-                self.update_failures,
-                UPDATE_RETRIES,
-                str(e)
+            self._record_update_failure(str(e))
+
+    def _record_update_failure(self, reason: str) -> None:
+        """Count a failed update and report it once there are enough in a row."""
+        self.update_failures += 1
+        _LOGGER.warning(
+            "Failed to update vacuum %s. Failure count: %d/%d. Error: %s",
+            self._attr_name,
+            self.update_failures,
+            UPDATE_RETRIES,
+            reason,
+        )
+
+        # Set error code after maximum retries
+        if self.update_failures >= UPDATE_RETRIES:
+            self._attr_error_code = "CONNECTION_FAILED"
+            _LOGGER.error(
+                "Maximum update retries reached for vacuum %s. Marking as unavailable",
+                self._attr_name
             )
 
-            # Set error code after maximum retries
-            if self.update_failures >= UPDATE_RETRIES:
-                self._attr_error_code = "CONNECTION_FAILED"
-                _LOGGER.error(
-                    "Maximum update retries reached for vacuum %s. Marking as unavailable",
-                    self._attr_name
-                )
+    def _last_connection_failed(self) -> bool:
+        """Return True when the last connection attempt failed."""
+        dps = getattr(self.vacuum, "_dps", None)
+        if not isinstance(dps, dict):
+            return False
+        return dps.get(self.get_dps_code("ERROR_CODE")) == "CONNECTION_FAILED"
 
     async def pushed_update_handler(self) -> None:
         """Handle updates pushed from the vacuum.
@@ -1107,6 +1122,9 @@ class RoboVacEntity(StateVacuumEntity):
             self._attr_tuya_state = self._fallback_state_from_partial_dps()
 
         # Update error code attribute
+        if error_code == "CONNECTION_FAILED":
+            # One failed connection; async_update reports it after several
+            return
         if error_code is not None and self.vacuum is not None:
             self._attr_error_code = self.vacuum.getRoboVacHumanReadableValue(RobovacCommand.ERROR, error_code)
             _LOGGER.debug(
