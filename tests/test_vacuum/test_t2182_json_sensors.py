@@ -14,6 +14,7 @@ from homeassistant.const import EntityCategory
 
 from custom_components.robovac.binary_sensor import RobovacJsonBinarySensor
 from custom_components.robovac.const import CONF_VACS, DOMAIN
+from custom_components.robovac.select import RobovacFanSpeedSelect
 from custom_components.robovac.json_sensor import extract, json_sensors
 from custom_components.robovac.vacuums import ROBOVAC_MODELS
 
@@ -167,6 +168,44 @@ async def test_binary_sensors(
     await sensor.async_update()
 
     assert sensor.is_on is expected
+
+
+@pytest.mark.parametrize(
+    ("speed", "icon"), [("Quiet", "mdi:fan-speed-1"), ("Max", "mdi:fan-plus")]
+)
+async def test_fan_speed_icon(speed: str, icon: str) -> None:
+    select = RobovacFanSpeedSelect({"id": "abc", "name": "Vac", "model": "T2182"})
+    vacuum = type(
+        "Vacuum",
+        (),
+        {"vacuum": object(), "fan_speed": speed, "fan_speed_list": select.options},
+    )()
+    select.hass = type("Hass", (), {"data": {DOMAIN: {CONF_VACS: {"abc": vacuum}}}})()
+
+    await select.async_update()
+
+    assert select.icon == icon
+
+
+@pytest.mark.parametrize(
+    ("level", "icon"), [("Dry", "mdi:water-off"), ("High", "mdi:water-plus")]
+)
+async def test_water_level_icon(level: str, icon: str) -> None:
+    item = {"id": "abc", "name": "Vac"}
+    sensor = next(
+        s for s in json_sensors(item, ROBOVAC_MODELS["T2182"])
+        if s.unique_id == "abc_water_mode"
+    )
+    raw = base64.b64encode(
+        json.dumps({"value": [{"mode": "waterMode", "level": level}]}).encode()
+    ).decode()
+    vacuum = type("Vacuum", (), {"tuyastatus": {"112": raw}})()
+    sensor.hass = type("Hass", (), {"data": {DOMAIN: {CONF_VACS: {"abc": vacuum}}}})()
+
+    await sensor.async_update()
+
+    assert sensor.icon == icon
+
 
 @pytest.mark.parametrize(
     ("switch", "unlocked"), [(True, False), (False, True)]

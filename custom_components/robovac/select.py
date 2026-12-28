@@ -322,6 +322,8 @@ class RobovacFanSpeedSelect(_RobovacSelectEntity):
             key.replace("_", " ").title()
             for key in values
         ]
+        # Optional per-model icon for each speed
+        self._icons: dict[str, str] = getattr(model_class, "fan_speed_icons", {})
 
     async def async_update(self) -> None:
         try:
@@ -347,6 +349,7 @@ class RobovacFanSpeedSelect(_RobovacSelectEntity):
             self._attr_current_option = None
             return
         self._attr_current_option = _match_fan_speed_option(str(cur), opts)
+        self._attr_icon = self._icons.get(self._attr_current_option or "", "mdi:fan")
 
     async def async_select_option(self, option: str) -> None:
         try:

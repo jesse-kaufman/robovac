@@ -31,6 +31,8 @@ class JsonSensor(NamedTuple):
     life_hours: int | None = None
     # False adds the sensor to Home Assistant switched off
     enabled_default: bool = True
+    # Icon for each shown value
+    icons: dict[str, str] | None = None
     # Binary sensor shown as a lock: "on" in the data means locked
     lock: bool = False
 
@@ -64,6 +66,7 @@ class RobovacJsonSensor(RestoreSensor):
         self._path = spec.path
         self._names = spec.value_names or {}
         self._life_hours = spec.life_hours
+        self._icons = spec.icons or {}
         self._attr_entity_registry_enabled_default = spec.enabled_default
         if spec.life_hours is not None:
             self._attr_extra_state_attributes = {"life_hours": spec.life_hours}
@@ -87,6 +90,11 @@ class RobovacJsonSensor(RestoreSensor):
         if last is not None and last.native_value is not None:
             self._attr_native_value = last.native_value
             self._attr_available = True
+            self._set_icon()
+
+    def _set_icon(self) -> None:
+        if self._icons:
+            self._attr_icon = self._icons.get(str(self._attr_native_value))
 
     async def async_update(self) -> None:
         vacuum = self.hass.data[DOMAIN][CONF_VACS].get(self.robovac_id)
@@ -107,6 +115,7 @@ class RobovacJsonSensor(RestoreSensor):
         if self._attr_device_class == SensorDeviceClass.ENUM:
             value = value if value in (self._attr_options or []) else None
         self._attr_native_value = value
+        self._set_icon()
 
 
 def json_sensors(item: dict[str, Any], model_class: type) -> list[RobovacJsonSensor]:

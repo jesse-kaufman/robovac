@@ -53,6 +53,12 @@ class T2182(RobovacModelDetails):
             "water_mode", "Water level", "112", ("value", "mode=waterMode", "level"),
             device_class=SensorDeviceClass.ENUM,
             options=("Dry", "Low", "Medium", "High"),
+            icons={
+                "Dry": "mdi:water-off",
+                "Low": "mdi:water-minus",
+                "Medium": "mdi:water",
+                "High": "mdi:water-plus",
+            },
         ),
         JsonSensor(
             "clean_level", "Clean level", "112", ("value", "mode=cleanLevel", "level"),
@@ -126,6 +132,13 @@ class T2182(RobovacModelDetails):
         JsonSensor("laser_avoidance", "Laser avoidance", "113", ("value", "mode=laserAvoidance", "switch")),
         JsonSensor("collect", "Collect switch", "113", ("value", "mode=collectSwitch", "switch")),
     )
+
+    fan_speed_icons = {
+        "Quiet": "mdi:fan-speed-1",
+        "Standard": "mdi:fan-speed-2",
+        "Turbo": "mdi:fan-speed-3",
+        "Max": "mdi:fan-plus",
+    }
 
     homeassistant_features = (
          VacuumEntityFeature.CLEAN_AREA
