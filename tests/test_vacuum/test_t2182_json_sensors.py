@@ -148,6 +148,7 @@ async def test_status_sensor(raw: str, expected: str) -> None:
 
     assert sensor.native_value == expected
 
+
 @pytest.mark.parametrize(
     ("suffix", "dps", "data", "expected"),
     [
